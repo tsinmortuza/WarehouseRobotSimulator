@@ -26,11 +26,6 @@ bool Warehouse::isValid(int x,int y) {
         grid[x][y] == 0;
 }
 
-// MANHATTAN DISTANCE
-int Warehouse::manhattanDistance(int x1,int y1,int x2,int y2) {
-    return abs(x1 - x2) + abs(y1 - y2);
-}
-
 // DISPLAY WAREHOUSE
 void Warehouse::display(int robotX,int robotY) {
     cout << "\nWarehouse:\n";
@@ -56,6 +51,9 @@ void Warehouse::display(int robotX,int robotY) {
 vector<pair<int, int>>
 Warehouse::findShortestPath(int startX,int startY,
     int targetX,int targetY) {
+
+    if (!isValid(startX,startY) || !isValid(targetX,targetY))
+        return {};
 
     vector<vector<bool>>visited(ROWS,vector<bool>(COLS,false));
 
@@ -118,15 +116,16 @@ int Warehouse::findNearestTask(const vector<Task>& tasks,
     if (tasks.empty()) 
         return -1;
 
+    // Compare real route lengths, so obstacles are counted
     int nearestIndex = 0;
-    int nearestDistance = INT_MAX;
-    
-    for (int i=0; i< tasks.size(); i++) {
-        int distance = manhattanDistance(robotX,robotY,
-                        tasks[i].x,tasks[i].y);
+    size_t shortest = SIZE_MAX;
 
-        if (distance < nearestDistance) {
-            nearestDistance = distance;
+    for (size_t i=0; i< tasks.size(); i++) {
+        size_t length = findShortestPath(robotX,robotY,
+                        tasks[i].x,tasks[i].y).size();
+
+        if (length > 0 && length < shortest) {
+            shortest = length;
             nearestIndex = i;
         }
     }

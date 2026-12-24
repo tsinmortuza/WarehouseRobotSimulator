@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Warehouse Robot Simulator</title>
+<style>
+:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;max-width:460px;margin:auto;padding:16px}
+#g{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+#g button{aspect-ratio:1;padding:0;border:1px solid #8886;border-radius:4px;background:#8881;font-size:18px}
+#g .w{background:#666}#g .t{background:#f5b942}#g .s{background:#4a90e255}
+p button{padding:8px 14px;margin-right:6px}
+</style></head><body>
+<h1>Warehouse Robot</h1>
+<p>Tap free cells to add tasks, then press Run. The robot takes the closest one by route first.</p>
+<div id="g"></div>
+<p><button id="run">Run</button><button id="undo">Backtrack</button><button id="dfs">Explore (DFS)</button><button id="reset">Reset</button></p>
+<p id="m" aria-live="polite"></p>
+<p><a href="https://github.com/tsinmortuza/WarehouseRobotSimulator">Source code (C++)</a></p>
+<script>
+const map="0000000000 0110001110 0000100000 0100101100 0100000000 0111101010 0000001010 0111100010 0000001000 0000000000".replace(/ /g,"");
+let robot,tasks,stack,seen,busy=false,moves;
+const g=document.getElementById("g"),say=t=>document.getElementById("m").textContent=t;
+const wait=()=>new Promise(r=>setTimeout(r,150));
+const near=c=>[c>9?c-10:-1,c<90?c+10:-1,c%10?c-1:-1,c%10<9?c+1:-1].filter(n=>n>=0&&map[n]=="0");
+function path(a,b){const prev={[a]:null},q=[a];for(const c of q)for(const n of near(c))if(!(n in prev)){prev[n]=c;q.push(n)}
+if(!(b in prev))return null;const p=[];for(let c=b;c!==a;c=prev[c])p.unshift(c);return p}
+function draw(){[...g.children].forEach((e,i)=>{e.className=map[i]=="1"?"w":tasks.has(i)?"t":seen.has(i)?"s":"";e.textContent=i==robot?"🤖":tasks.has(i)?"📦":""})}
+function reset(){robot=0;tasks=new Set;stack=[];seen=new Set;moves=0;say("");draw()}
+for(let i=0;i<100;i++){const b=document.createElement("button");b.ariaLabel=`Row ${i/10|0}, column ${i%10}`;
+b.onclick=()=>{if(busy||map[i]=="1"||i==robot)return;tasks.has(i)?tasks.delete(i):tasks.add(i);seen.clear();draw()};g.append(b)}
+async function guard(f){if(busy)return;busy=true;await f();busy=false}
+document.getElementById("run").onclick=()=>guard(async()=>{if(!tasks.size)return say("Add a task first.");seen.clear();
+while(tasks.size){const [t,p]=[...tasks].map(t=>[t,path(robot,t)]).filter(x=>x[1]).sort((a,b)=>a[1].length-b[1].length)[0];
+for(const c of p){stack.push(robot);robot=c;moves++;say("Moves: "+moves);draw();await wait()}tasks.delete(t);draw()}
+say("All tasks done. Moves: "+moves)});
+document.getElementById("undo").onclick=()=>guard(async()=>{if(!stack.length)return say("No moves to backtrack.");robot=stack.pop();say("Stepped back.");draw()});
+document.getElementById("dfs").onclick=()=>guard(async()=>{seen.clear();const s=[robot],v=new Set(s);
+while(s.length){const c=s.pop();seen.add(c);draw();await wait();for(const n of near(c))if(!v.has(n)){v.add(n);s.push(n)}}say("Explored "+seen.size+" cells.")});
+document.getElementById("reset").onclick=()=>{if(!busy)reset()};
+reset();
+</script></body></html>

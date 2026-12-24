@@ -14,11 +14,10 @@ class Warehouse {
         static const int COLS = 10;
 
         int grid[ROWS][COLS];
-        bool isValid(int x,int y);
-        int manhattanDistance(int x1,int y1,int x2,int y2);
 
     public:
         Warehouse();
+        bool isValid(int x,int y);
         void display(int robotX,int robotY);
 
         // BFS

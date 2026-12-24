@@ -25,7 +25,7 @@ void MovementHistory::addMove(int x,int y) {
 // DISPLAY HISTORY
 void MovementHistory::showHistory() {
 
-    cout << "\nMovement history:\n";
+    cout << "\nMovement history (newest first):\n";
     if (head == nullptr) {
         cout << "-----------No history found!-----------\n";
         return;
